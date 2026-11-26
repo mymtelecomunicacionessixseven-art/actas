@@ -60,6 +60,13 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .sec-items tr.no td{opacity:.55}
 .sec-items tr.no td:first-child{opacity:1}
 .estado-v td select{max-width:130px}
+.sec-items select.prop{padding:4px 6px}
+.sec-items select.prop.tec{background:#fff4e0;border-color:#e8b45c;color:var(--warn);font-weight:600}
+.tabla-mat td{padding:4px 6px;vertical-align:middle}
+.tabla-mat input{padding:4px 6px}
+.tabla-mat input.num{text-align:right;width:84px}
+.tabla-mat tr.dudosa td{background:#fff8e6}
+.tabla-mat tfoot td{font-weight:600;border-bottom:0}
 /* Documento */
 .doc{background:#fff;max-width:820px;margin:0 auto 16px;padding:34px 46px;border:1px solid var(--borde);font:12.5px/1.45 Arial,Helvetica,sans-serif;color:#000}
 .doc p{text-align:justify;margin:8px 0}
@@ -111,16 +118,17 @@ button.instalar{font:inherit;font-size:13px;background:#fff;color:var(--marino);
   /* Ítems: cada fila es una tarjeta (marcar, descripción, cantidad; serie y observación debajo) */
   .sec-items summary{padding:12px}
   .sec-items thead{display:none}
-  .sec-items tbody tr{display:grid;grid-template-columns:30px 1fr 1fr 70px;grid-template-areas:"chk desc desc cant" ". serie obs obs";gap:6px 8px;padding:9px 10px;border-bottom:1px solid var(--borde);align-items:center}
-  .sec-items tbody td:nth-child(5) input,.sec-items tbody td:nth-child(6) input{font-size:14px;padding:6px 8px}
+  .sec-items tbody tr{display:grid;grid-template-columns:30px 1fr 1fr 92px;grid-template-areas:"chk desc desc cant" ". serie obs prop";gap:6px 8px;padding:9px 10px;border-bottom:1px solid var(--borde);align-items:center}
+  .sec-items tbody td:nth-child(6) input,.sec-items tbody td:nth-child(7) input,.sec-items select.prop{font-size:14px;padding:6px 6px}
   .sec-items tbody td{padding:0;border:0;width:auto!important}
   .sec-items tbody td:nth-child(1){grid-area:chk}
   .sec-items tbody td:nth-child(2){display:none}
   .sec-items tbody td:nth-child(3){grid-area:desc;font-weight:500}
   .sec-items tbody td:nth-child(4){grid-area:cant}
-  .sec-items tbody td:nth-child(5){grid-area:serie}
-  .sec-items tbody td:nth-child(6){grid-area:obs}
-  .sec-items tr.no td:nth-child(5),.sec-items tr.no td:nth-child(6){display:none}
+  .sec-items tbody td:nth-child(5){grid-area:prop}
+  .sec-items tbody td:nth-child(6){grid-area:serie}
+  .sec-items tbody td:nth-child(7){grid-area:obs}
+  .sec-items tr.no td:nth-child(5),.sec-items tr.no td:nth-child(6),.sec-items tr.no td:nth-child(7){display:none}
   .sec-items tr.no{grid-template-areas:"chk desc desc cant"}
   .sec-items table input{padding:8px}
   /* Estado de la unidad: parte arriba, estado y observación debajo */
@@ -186,6 +194,10 @@ button.instalar{font:inherit;font-size:13px;background:#fff;color:var(--marino);
 <section id="v-nueva">
   <div class="tarjeta">
     <h2 id="tituloForm">Nueva acta de entrega</h2>
+    <div class="unidades" id="fTipo">
+      <label><input type="radio" name="tipoActa" value="herr"> 🧰 Herramientas y unidad vehicular (GA-34)</label>
+      <label><input type="radio" name="tipoActa" value="mat"> 📦 Asignación de materiales</label>
+    </div>
     <div class="fila">
       <div style="grid-column:span 2"><label>Técnico <a href="#" id="lnkDesbloquear" class="oculto">· desbloquear técnicos</a></label><select id="fTec"></select></div>
       <div><label>DNI</label><input id="fDni" inputmode="numeric" maxlength="12"></div>
@@ -200,7 +212,29 @@ button.instalar{font:inherit;font-size:13px;background:#fff;color:var(--marino);
     </div>
   </div>
 
-  <div class="tarjeta">
+  <div class="tarjeta oculto" id="tarjMat">
+    <h2>Materiales asignados</h2>
+    <p class="nota" style="margin-top:-6px">Sube la captura de <b>Asignación de Materiales a Técnicos de Contratas</b> (o pégala con Ctrl+V): se leen el técnico, la orden y los materiales con sus cantidades. Revisa lo leído antes de guardar; la captura queda adjunta al acta como sustento.</p>
+    <div class="acciones" style="margin-bottom:10px">
+      <label class="b" style="display:inline-block;color:#fff;margin:0;font-size:14px;cursor:pointer;padding:7px 14px;border-radius:6px;background:var(--azul)">📷 Subir captura<input type="file" id="mFoto" accept="image/*" class="oculto"></label>
+      <button class="b sec oculto" id="btnReleer">Volver a leer la captura</button>
+      <button class="mini oculto" id="btnQuitarFoto">Quitar captura</button>
+      <span class="nota" id="mOcr"></span>
+    </div>
+    <img id="mVista" class="oculto" alt="Captura de la asignación" style="max-width:100%;max-height:260px;border:1px solid var(--borde);border-radius:6px;margin-bottom:10px">
+    <div class="fila">
+      <div><label>N.º de orden</label><input id="mOrden" inputmode="numeric"></div>
+      <div><label>Almacén</label><input id="mAlmacen"></div>
+      <div><label>Filial</label><input id="mFilial"></div>
+      <div><label>Tipo de movimiento</label><input id="mMov"></div>
+      <div><label>Código de labor</label><input id="mLabor"></div>
+    </div>
+    <datalist id="dlMat"></datalist>
+    <div style="overflow:auto"><table id="tMat" class="tabla-mat"><thead><tr><th>Código</th><th>Descripción</th><th>UM</th><th class="n">Stock alm.</th><th class="n">Precio</th><th class="n">Asignados</th><th class="n">Saldo</th><th class="n" id="thMochila">En mochila</th><th>Series (equipos)</th><th></th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+    <div class="acciones" style="margin-top:8px"><button class="mini" id="btnOtroMat">+ Agregar material</button><span class="nota" id="mCat"></span></div>
+  </div>
+
+  <div class="tarjeta" id="tarjUnidad">
     <h2>Unidad vehicular</h2>
     <p class="nota" id="notaVeh" style="margin-top:-6px"></p>
     <div class="unidades" id="fUnidad">
@@ -232,10 +266,12 @@ button.instalar{font:inherit;font-size:13px;background:#fff;color:var(--marino);
   </div>
 
   <div class="tarjeta">
+    <div id="bloqueHerr">
     <div class="acciones" style="margin-bottom:10px"><h2 style="margin:0">Herramientas, equipos e implementos</h2><span style="margin-left:auto"></span>
       <button class="mini" id="btnSoloMarcados">Ver solo lo entregado</button><button class="mini" id="btnDesmarcar">Desmarcar todo</button></div>
     <p class="nota">Marca lo que se entrega y ajusta la cantidad, la serie o código del equipo y la observación (estado). Solo lo marcado sale en el acta.</p>
     <div id="secciones"></div>
+    </div>
     <div><label>Observaciones generales</label><textarea id="fObs" rows="2"></textarea></div>
     <div class="acciones" style="margin-top:12px">
       <button class="b" id="btnGuardar">Guardar y pasar a firma</button>
@@ -255,7 +291,7 @@ button.instalar{font:inherit;font-size:13px;background:#fff;color:var(--marino);
       <span style="margin-left:auto"></span>
       <button class="b sec" id="btnImportarFirma">Importar firma remota</button>
     </div>
-    <div style="overflow:auto"><table id="tRegistro" class="tabla-tarjetas"><thead><tr><th>N.º</th><th>Fecha</th><th>Técnico</th><th>Unidad</th><th class="n">Ítems</th><th>Estado</th><th>Correo</th><th></th></tr></thead><tbody></tbody></table></div>
+    <div style="overflow:auto"><table id="tRegistro" class="tabla-tarjetas"><thead><tr><th>N.º</th><th>Fecha</th><th>Técnico</th><th>Tipo / unidad</th><th class="n">Ítems</th><th>Estado</th><th>Correo</th><th></th></tr></thead><tbody></tbody></table></div>
   </div>
 </section>
 
@@ -399,9 +435,13 @@ button.instalar{font:inherit;font-size:13px;background:#fff;color:var(--marino);
   <div class="acciones" style="margin-top:10px"><button class="b" id="impOk">Importar</button><button class="b sec" onclick="dlgImport.close()">Cancelar</button><span id="impMsg" class="nota"></span></div>
 </dialog>
 
+<script src="lector-captura.js"></script>
 <script>
 const EMPRESA = { razon: 'MYM TELECOMUNICACIONES SIXSEVEN SAC', ruc: '20616250231' };
 const FORMATO = { titulo: 'ACTA DE ENTREGA DE HERRAMIENTAS E IMPLEMENTOS', proceso: 'GESTIÓN ADMINISTRATIVA', codigo: 'GA-34', version: '001' };
+// Acta de asignación de materiales (captura de Scord "Asignación de Materiales a Técnicos de Contratas").
+const FORMATO_MAT = { titulo: 'ACTA DE ASIGNACIÓN DE MATERIALES A TÉCNICO', proceso: 'GESTIÓN DE ALMACÉN', codigo: 'GA-35', version: '001' };
+const MAT_DEF = { almacen: 'ALM MYM TELECOMUNICACIONES S.A.C.', filial: 'LIMA', mov: 'ASIGNACION TECNICO' };
 const URL_PUBLICA = 'https://mymtelecomunicacionessixseven-art.github.io/actas/';
 // Técnicos: tecnicos.enc (personal de instaladores del ERP, con celular, correo y unidad asignada; ver cifrar_tecnicos.py).
 // Si aún no existe, se usa el archivo cifrado del reporte de descuentos (solo nombre, DNI y cargo).
@@ -456,11 +496,14 @@ function vista(v) {
 $('#menu').onclick = e => { const b = e.target.closest('button'); if (b?.dataset.v) vista(b.dataset.v); };
 
 // ---------- Formulario ----------
-const filaItem = ([codigo, descripcion, cant]) => ({ codigo, descripcion, cant, sel: true, serie: '', obs: '' });
+const filaItem = ([codigo, descripcion, cant]) => ({ codigo, descripcion, cant, sel: true, prop: 'E', serie: '', obs: '' });
+// Propiedad del bien: E = de la empresa (se entrega y se devuelve), T = del técnico (solo se deja constancia).
+const PROP = { E: 'Empresa', T: 'Técnico' };
 function seccionesBase() { return SECCIONES.map(s => ({ id: s.id, titulo: s.titulo, items: s.items.map(filaItem) })); }
 function nuevoBorrador() {
-  return { id: null, tecnico: '', fecha: hoyISO(), sede: A().sede || 'SJM', area: 'ALMACÉN Y LOGÍSTICA', resp: A().nombre || E.almacen?.[0]?.nombre || '', respDni: A().nombre ? A().dni || '' : E.almacen?.[0]?.dni || '', unidad: null, secciones: seccionesBase(), obs: '' };
+  return { id: null, tecnico: '', fecha: hoyISO(), sede: A().sede || 'SJM', area: 'ALMACÉN Y LOGÍSTICA', resp: A().nombre || E.almacen?.[0]?.nombre || '', respDni: A().nombre ? A().dni || '' : E.almacen?.[0]?.dni || '', unidad: null, secciones: seccionesBase(), obs: '', tipo: A().tipo || 'herr', mat: nuevoMat() };
 }
+function nuevoMat() { return { orden: '', ...MAT_DEF, labor: '', items: [], foto: '' }; }
 let borrador = nuevoBorrador(), soloMarcados = false;
 
 function nuevaUnidad(tipo) {
@@ -471,8 +514,11 @@ function nuevaUnidad(tipo) {
 function llenarSelects() {
   const op = t => `<option>${esc(t)}</option>`;
   const ts = tecnicos(), activos = ts.filter(t => fichaTec(t).situacion !== 'Baja'), baja = ts.filter(t => fichaTec(t).situacion === 'Baja');
-  $('#fTec').innerHTML = (ts.length ? '<option value="">— Elegir técnico —</option>' : '<option value="">— Sin técnicos: desbloquea con la clave —</option>')
-    + (baja.length ? `<optgroup label="Activos">${activos.map(op).join('')}</optgroup><optgroup label="De baja">${baja.map(op).join('')}</optgroup>` : ts.map(op).join(''));
+  // Técnicos que solo aparecen en la página de consumo (Parte Diario / mochilas): se pueden elegir y se les escribe el DNI.
+  const claves = new Set(ts.map(claveTec)), soloConsumo = [...new Set(tecnicosConsumo())].filter(t => !claves.has(claveTec(t))).sort((a, b) => a.localeCompare(b, 'es'));
+  $('#fTec').innerHTML = (ts.length || soloConsumo.length ? '<option value="">— Elegir técnico —</option>' : '<option value="">— Sin técnicos: desbloquea con la clave —</option>')
+    + (baja.length || soloConsumo.length ? `<optgroup label="Activos">${activos.map(op).join('')}</optgroup>${baja.length ? `<optgroup label="De baja">${baja.map(op).join('')}</optgroup>` : ''}` : ts.map(op).join(''))
+    + (soloConsumo.length ? `<optgroup label="Del reporte de consumo (escribe el DNI)">${soloConsumo.map(op).join('')}</optgroup>` : '');
   $('#rTec').innerHTML = '<option value="">Todos los técnicos</option>' + ts.map(op).join('');
   $('#dlAlmacen').innerHTML = (E.almacen || []).map(p => `<option value="${esc(p.nombre)}">${esc(p.cargo || '')}</option>`).join('');
   $('#dlPlacas').innerHTML = Object.entries(E.vehiculos || {}).map(([p, v]) => `<option value="${esc(p)}">${esc(UNIDAD[v.tipo]?.nombre || '')} ${esc(v.marca)} ${esc(v.modelo)}</option>`).join('');
@@ -487,7 +533,8 @@ function pintarForm() {
   $('#fFecha').value = b.fecha; $('#fSede').value = b.sede; $('#fArea').value = b.area; $('#fResp').value = b.resp; $('#fRespDni').value = b.respDni;
   $('#fObs').value = b.obs; $('#notaVeh').textContent = '';
   document.querySelectorAll('#fUnidad input').forEach(r => r.checked = r.value === (b.unidad?.tipo || ''));
-  pintarUnidad(); pintarSecciones();
+  document.querySelectorAll('#fTipo input').forEach(r => { r.checked = r.value === b.tipo; r.disabled = !!b.id; });
+  pintarUnidad(); pintarSecciones(); pintarTipo();
 }
 
 function pintarUnidad() {
@@ -529,9 +576,9 @@ function todasLasSecciones() {
 function pintarSecciones() {
   $('#secciones').innerHTML = todasLasSecciones().map((s, si) => {
     const marcados = s.items.filter(i => i.sel).length;
-    const filas = s.items.map((it, ii) => (soloMarcados && !it.sel) ? '' : `<tr class="${it.sel ? '' : 'no'}"><td style="width:28px"><input type="checkbox" data-s="${si}" data-i="${ii}" data-k="sel"${it.sel ? ' checked' : ''} style="width:auto"></td><td style="width:62px">${esc(it.codigo)}</td><td>${it.nuevo ? `<input data-s="${si}" data-i="${ii}" data-k="descripcion" value="${esc(it.descripcion)}" placeholder="Descripción">` : esc(it.descripcion)}</td><td style="width:74px"><input type="number" min="0" data-s="${si}" data-i="${ii}" data-k="cant" value="${it.cant}" style="text-align:right"></td><td style="width:150px"><input data-s="${si}" data-i="${ii}" data-k="serie" value="${esc(it.serie)}" placeholder="Serie"></td><td><input data-s="${si}" data-i="${ii}" data-k="obs" value="${esc(it.obs)}" placeholder="Observación"></td></tr>`).join('');
+    const filas = s.items.map((it, ii) => (soloMarcados && !it.sel) ? '' : `<tr class="${it.sel ? '' : 'no'}"><td style="width:28px"><input type="checkbox" data-s="${si}" data-i="${ii}" data-k="sel"${it.sel ? ' checked' : ''} style="width:auto"></td><td style="width:62px">${esc(it.codigo)}</td><td>${it.nuevo ? `<input data-s="${si}" data-i="${ii}" data-k="descripcion" value="${esc(it.descripcion)}" placeholder="Descripción">` : esc(it.descripcion)}</td><td style="width:74px"><input type="number" min="0" data-s="${si}" data-i="${ii}" data-k="cant" value="${it.cant}" style="text-align:right"></td><td style="width:112px"><select data-s="${si}" data-i="${ii}" data-k="prop" class="prop ${it.prop === 'T' ? 'tec' : ''}" title="¿De quién es?">${Object.entries(PROP).map(([v, t]) => `<option value="${v}"${(it.prop || 'E') === v ? ' selected' : ''}>${t}</option>`).join('')}</select></td><td style="width:150px"><input data-s="${si}" data-i="${ii}" data-k="serie" value="${esc(it.serie)}" placeholder="Serie"></td><td><input data-s="${si}" data-i="${ii}" data-k="obs" value="${esc(it.obs)}" placeholder="Observación"></td></tr>`).join('');
     return `<details class="sec-items" open><summary>${esc(s.titulo)}<span class="nota">${marcados} de ${s.items.length} marcados</span></summary>
-      <div style="overflow:auto"><table><thead><tr><th><input type="checkbox" data-todo="${si}" style="width:auto"${marcados === s.items.length ? ' checked' : ''} title="Marcar todo"></th><th>Código</th><th>Descripción</th><th class="n">Cant.</th><th>Serie o código</th><th>Observaciones</th></tr></thead><tbody>${filas}</tbody></table></div>
+      <div style="overflow:auto"><table><thead><tr><th><input type="checkbox" data-todo="${si}" style="width:auto"${marcados === s.items.length ? ' checked' : ''} title="Marcar todo"></th><th>Código</th><th>Descripción</th><th class="n">Cant.</th><th>De la</th><th>Serie o código</th><th>Observaciones</th></tr></thead><tbody>${filas}</tbody></table></div>
       <div class="acciones" style="padding:8px"><button class="mini" data-otro="${si}">+ Otro ítem en esta sección</button><button class="mini" data-todos="${si}">${marcados === s.items.length ? 'Desmarcar sección' : 'Marcar toda la sección'}</button></div></details>`;
   }).join('');
 }
@@ -539,16 +586,176 @@ $('#secciones').addEventListener('input', e => {
   const t = e.target, { s, i, k } = t.dataset; if (k == null) return;
   const it = todasLasSecciones()[s].items[i];
   if (k === 'sel') { it.sel = t.checked; pintarSecciones(); return; }
+  if (k === 'prop') { it.prop = t.value; t.classList.toggle('tec', t.value === 'T'); return; }
   it[k] = k === 'cant' ? Math.max(0, +t.value || 0) : k === 'descripcion' ? t.value.toUpperCase() : t.value;
 });
 $('#secciones').addEventListener('click', e => {
   const t = e.target;
   if (t.dataset.todo != null) { const s = todasLasSecciones()[t.dataset.todo]; s.items.forEach(i => i.sel = t.checked); pintarSecciones(); }
   if (t.dataset.todos != null) { const s = todasLasSecciones()[t.dataset.todos], todos = s.items.every(i => i.sel); s.items.forEach(i => i.sel = !todos); pintarSecciones(); }
-  if (t.dataset.otro != null) { e.preventDefault(); const s = todasLasSecciones()[t.dataset.otro]; s.items.push({ codigo: 'ADD-' + (s.items.length + 1), descripcion: '', cant: 1, sel: true, serie: '', obs: '', nuevo: true }); pintarSecciones(); }
+  if (t.dataset.otro != null) { e.preventDefault(); const s = todasLasSecciones()[t.dataset.otro]; s.items.push({ codigo: 'ADD-' + (s.items.length + 1), descripcion: '', cant: 1, sel: true, prop: 'E', serie: '', obs: '', nuevo: true }); pintarSecciones(); }
 });
 $('#btnSoloMarcados').onclick = () => { soloMarcados = !soloMarcados; $('#btnSoloMarcados').textContent = soloMarcados ? 'Ver todos los ítems' : 'Ver solo lo entregado'; pintarSecciones(); };
 $('#btnDesmarcar').onclick = () => { todasLasSecciones().forEach(s => s.items.forEach(i => i.sel = false)); pintarSecciones(); };
+
+// ---------- Acta de asignación de materiales ----------
+const n2 = n => (Math.round((+n || 0) * 100) / 100).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const nCant = n => (+n || 0).toLocaleString('es-PE', { maximumFractionDigits: 3 });
+const normal = s => String(s ?? '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+// Igual que en la página de consumo: sin tildes, sin comas y con un solo espacio.
+const claveTec = s => normal(s).replace(/,/g, ' ').replace(/\s+/g, ' ').trim();
+const vacioNum = v => v === '' || v == null || !isFinite(+v);
+const saldoDe = it => vacioNum(it.stock) ? null : Math.round((+it.stock - (+it.cant || 0)) * 1000) / 1000;
+const filaMat = (x = {}) => ({ codigo: '', descripcion: '', um: '', stock: '', precio: '', cant: 0, series: '', dudosa: '', ...x });
+
+function pintarTipo() {
+  const mat = borrador.tipo === 'mat';
+  $('#tarjMat').classList.toggle('oculto', !mat);
+  $('#tarjUnidad').classList.toggle('oculto', mat);
+  $('#bloqueHerr').classList.toggle('oculto', mat);
+  if (!borrador.id) $('#tituloForm').textContent = mat ? 'Nueva acta de asignación de materiales' : 'Nueva acta de entrega';
+  if (mat) pintarMat();
+}
+document.querySelectorAll('#fTipo input').forEach(r => r.onchange = () => { borrador.tipo = r.value; A().tipo = r.value; guardar(); pintarTipo(); });
+
+// Datos que la página de consumo (mismo sitio) dejó en este navegador: materiales, mochilas de los técnicos y stock del almacén.
+function leerConsumo(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+function catalogo() {
+  const c = {};
+  const poner = (cod, desc, extra = {}) => { cod = String(cod ?? '').trim().toUpperCase(); if (!cod) return; const x = c[cod] ??= {}; if (desc && !x.desc) x.desc = String(desc).trim(); Object.assign(x, extra); };
+  for (const [cod, m] of Object.entries(E.materiales || {})) poner(cod, m.desc, { um: m.um, precio: m.precio });   // ya usados en actas (confirmados)
+  (leerConsumo('consumo.acumulado')?.materiales || []).forEach(([cod, n]) => poner(cod, n));
+  for (const [cod, n] of Object.entries(leerConsumo('consumo.mochilas')?.nombres || {})) poner(cod, n);
+  for (const [cod, n] of Object.entries(leerConsumo('consumo.almacen.info')?.nombres || {})) poner(cod, n);
+  for (const [k, n] of Object.entries(leerConsumo('consumo.stock') || {})) if (k.startsWith('ALMACEN|')) poner(k.slice(8), '', { stockAlm: n });
+  return c;
+}
+// Técnicos del reporte de consumo (Parte Diario y mochilas), por si alguno no está en la lista del ERP.
+function tecnicosConsumo() {
+  const s = new Set((leerConsumo('consumo.acumulado')?.tecnicos || []).map(String));
+  for (const t of Object.values(leerConsumo('consumo.mochilas')?.tec || {})) if (t?.nombre) s.add(String(t.nombre));
+  return [...s].map(t => t.trim()).filter(Boolean);
+}
+function mochilaTec(nombre) {
+  const m = leerConsumo('consumo.mochilas'); if (!m?.tec || !nombre) return null;
+  const t = m.tec[claveTec(nombre)]; if (!t) return null;
+  const r = {}; for (const [c, n] of Object.entries(t.mat || {})) r[String(c).toUpperCase()] = n;
+  return r;
+}
+
+function pintarMat() {
+  const m = borrador.mat;
+  for (const [k, id] of [['orden', 'mOrden'], ['almacen', 'mAlmacen'], ['filial', 'mFilial'], ['mov', 'mMov'], ['labor', 'mLabor']]) $('#' + id).value = m[k] || '';
+  $('#mVista').classList.toggle('oculto', !m.foto); if (m.foto) $('#mVista').src = m.foto;
+  $('#btnReleer').classList.toggle('oculto', !m.foto); $('#btnQuitarFoto').classList.toggle('oculto', !m.foto);
+  const cat = catalogo(), cods = Object.keys(cat).sort();
+  $('#dlMat').innerHTML = cods.map(c => `<option value="${esc(c)}">${esc(cat[c].desc || '')}</option>`).join('');
+  $('#mCat').textContent = cods.length ? `${cods.length} materiales conocidos (de la página de consumo y de actas anteriores): escribe el código para completar la descripción.` : 'Sin catálogo de materiales en este navegador: se usa lo que se lee de la captura o lo que escribas.';
+  pintarFilasMat();
+}
+function pintarFilasMat() {
+  const m = borrador.mat, moch = mochilaTec(borrador.tecnico);
+  $('#thMochila').classList.toggle('oculto', !moch);
+  const inp = (i, k, v, extra = '') => `<input data-m="${i}" data-k="${k}" value="${esc(v ?? '')}"${extra}>`;
+  $('#tMat tbody').innerHTML = m.items.map((it, i) => `<tr class="${it.dudosa ? 'dudosa' : ''}"${it.dudosa ? ` title="${esc(it.dudosa)}"` : ''}>
+    <td>${inp(i, 'codigo', it.codigo, ' list="dlMat" style="width:96px;text-transform:uppercase"')}</td>
+    <td>${inp(i, 'descripcion', it.descripcion, ' style="min-width:240px;text-transform:uppercase"')}</td>
+    <td>${inp(i, 'um', it.um, ' style="width:82px;text-transform:uppercase"')}</td>
+    <td>${inp(i, 'stock', it.stock, ' class="num" inputmode="decimal"')}</td>
+    <td>${inp(i, 'precio', it.precio, ' class="num" inputmode="decimal"')}</td>
+    <td>${inp(i, 'cant', it.cant || '', ' class="num" inputmode="decimal" style="font-weight:600"')}</td>
+    <td class="n" data-saldo="${i}">${saldoDe(it) == null ? '' : n2(saldoDe(it))}</td>
+    ${moch ? `<td class="n">${it.codigo && moch[it.codigo.toUpperCase()] != null ? nCant(moch[it.codigo.toUpperCase()]) : '—'}</td>` : ''}
+    <td>${inp(i, 'series', it.series, ' placeholder="Separadas por coma" style="min-width:150px"')}</td>
+    <td><button class="mini" data-quitar="${i}" title="Quitar">✕</button></td></tr>`).join('') || `<tr><td colspan="10" class="nota">Sube la captura o agrega los materiales a mano.</td></tr>`;
+  pintarTotalMat();
+}
+function pintarTotalMat() {
+  const it = borrador.mat.items.filter(i => i.codigo && i.cant > 0), dud = borrador.mat.items.filter(i => i.dudosa).length;
+  const total = it.reduce((s, i) => s + i.cant * (+i.precio || 0), 0);
+  $('#tMat tfoot').innerHTML = borrador.mat.items.length ? `<tr><td colspan="5">${it.length} material(es) con cantidad${dud ? ` · <span style="color:var(--warn)">${dud} para revisar (en amarillo)</span>` : ''}</td><td class="n" colspan="2">Importe: ${n2(total)}</td><td colspan="3"></td></tr>` : '';
+}
+const camposM = { mOrden: 'orden', mAlmacen: 'almacen', mFilial: 'filial', mMov: 'mov', mLabor: 'labor' };
+$('#tarjMat').addEventListener('input', e => {
+  const t = e.target;
+  if (camposM[t.id]) { borrador.mat[camposM[t.id]] = t.value.toUpperCase(); return; }
+  const i = t.dataset.m, k = t.dataset.k; if (i == null) return;
+  const it = borrador.mat.items[i];
+  if (k === 'cant') it.cant = Math.max(0, numero(t.value) ?? 0);
+  else if (k === 'stock' || k === 'precio') it[k] = vacioNum(numero(t.value)) ? '' : numero(t.value);
+  else it[k] = k === 'series' ? t.value : t.value.toUpperCase();
+  if (k === 'cant' || k === 'stock') { it.dudosa = ''; t.closest('tr').classList.remove('dudosa'); const s = saldoDe(it); $(`[data-saldo="${i}"]`).textContent = s == null ? '' : n2(s); }
+  pintarTotalMat();
+});
+// Al escribir un código conocido se completan la descripción, la unidad y el precio.
+$('#tMat').addEventListener('change', e => {
+  const t = e.target; if (t.dataset.k !== 'codigo') return;
+  const it = borrador.mat.items[t.dataset.m], x = catalogo()[it.codigo.trim().toUpperCase()]; if (!x) return;
+  if (!it.descripcion && x.desc) it.descripcion = x.desc.toUpperCase();
+  if (!it.um && x.um) it.um = x.um;
+  if (vacioNum(it.precio) && !vacioNum(x.precio)) it.precio = +x.precio;
+  if (vacioNum(it.stock) && !vacioNum(x.stockAlm)) it.stock = +x.stockAlm;
+  pintarFilasMat();
+});
+$('#tMat').addEventListener('click', e => { const i = e.target.dataset.quitar; if (i == null) return; borrador.mat.items.splice(+i, 1); pintarFilasMat(); });
+$('#btnOtroMat').onclick = () => { borrador.mat.items.push(filaMat()); pintarFilasMat(); $(`#tMat [data-m="${borrador.mat.items.length - 1}"][data-k="codigo"]`).focus(); };
+
+// La lectura de la captura (OCR y control stock − asignados = saldo) está en lector-captura.js, compartido con la página de consumo.
+const numero = s => LectorCaptura.numero(s);
+
+// ---------- Captura: se guarda reducida en el acta y se lee con OCR ----------
+let imagenCaptura = null;   // la imagen original de esta sesión (se lee mejor que la copia reducida)
+const ocrMsg = (t, color = '') => { $('#mOcr').textContent = t; $('#mOcr').style.color = color; };
+async function cargarFoto(archivo) {
+  if (!archivo || !archivo.type.startsWith('image/')) return ocrMsg('Elige una imagen (captura o foto).', 'var(--mal)');
+  const url = URL.createObjectURL(archivo);
+  try {
+    imagenCaptura = await LectorCaptura.cargarImagen(url);
+    borrador.mat.foto = LectorCaptura.reducir(imagenCaptura);
+    pintarMat();
+    await leerCaptura(imagenCaptura);
+  } catch (e) { ocrMsg('No se pudo usar la imagen: ' + e.message, 'var(--mal)'); }
+  finally { URL.revokeObjectURL(url); }
+}
+$('#mFoto').onchange = e => { cargarFoto(e.target.files[0]); e.target.value = ''; };
+$('#btnReleer').onclick = async () => { try { await leerCaptura(imagenCaptura || await LectorCaptura.cargarImagen(borrador.mat.foto)); } catch (e) { ocrMsg('No se pudo leer: ' + e.message, 'var(--mal)'); } };
+$('#btnQuitarFoto').onclick = () => { borrador.mat.foto = ''; imagenCaptura = null; ocrMsg(''); pintarMat(); };
+// Pegar la captura con Ctrl+V (recortes de pantalla) mientras se arma un acta de materiales.
+addEventListener('paste', e => {
+  if (vistaActual !== 'nueva' || borrador.tipo !== 'mat' || $('#v-nueva').classList.contains('oculto')) return;
+  const f = [...(e.clipboardData?.files || [])].find(x => x.type.startsWith('image/'));
+  if (f) { e.preventDefault(); cargarFoto(f); }
+});
+async function leerCaptura(img) {
+  $('#btnReleer').disabled = true;
+  try { aplicarLectura(await LectorCaptura.leer(img, { catalogo: catalogo(), progreso: t => ocrMsg(t) })); }
+  catch (e) { ocrMsg('No se pudo leer la captura: ' + e.message + '. Completa los materiales a mano.', 'var(--mal)'); }
+  finally { $('#btnReleer').disabled = false; }
+}
+// Busca el técnico leído en la lista (ERP y consumo): igual sin tildes ni comas, o con al menos 3 palabras en común.
+function buscarTecnico(leido) {
+  const k = claveTec(leido); if (!k) return '';
+  const lista = [...tecnicos(), ...tecnicosConsumo()];
+  const igual = lista.find(t => claveTec(t) === k); if (igual) return igual;
+  const pal = new Set(k.split(' ').filter(p => p.length > 2));
+  let mejor = '', puntos = 0;
+  for (const t of lista) { const n = claveTec(t).split(' ').filter(p => pal.has(p)).length; if (n > puntos) { puntos = n; mejor = t; } }
+  return puntos >= Math.min(3, pal.size) ? mejor : '';
+}
+function aplicarLectura(r) {
+  const m = borrador.mat, avisos = [];
+  for (const k of ['orden', 'almacen', 'filial', 'mov', 'labor']) if (r[k]) m[k] = r[k];
+  if (r.fecha) { borrador.fecha = r.fecha; $('#fFecha').value = r.fecha; }
+  if (r.tecnico) {
+    const t = buscarTecnico(r.tecnico);
+    if (t) { if (!tecnicos().includes(t)) llenarSelects(); if ($('#fTec').value !== t) { $('#fTec').value = t; $('#fTec').onchange(); } }
+    else avisos.push(`técnico "${r.tecnico}" no está en la lista: elígelo a mano`);
+  } else avisos.push('no se leyó el técnico');
+  if (r.items.length) m.items = r.items;
+  pintarMat();
+  const dud = r.items.filter(i => i.dudosa).length;
+  ocrMsg(r.items.length ? `✓ Se leyeron ${r.items.length} material(es)${dud ? `, ${dud} para revisar` : ''}${avisos.length ? ' · ' + avisos.join(' · ') : ''}. Compara con la captura antes de guardar.` : 'No se encontraron filas de materiales en la captura. Agrégalos a mano o sube una captura más nítida.', r.items.length && !dud && !avisos.length ? 'var(--ok)' : 'var(--warn)');
+}
 
 const textoVeh = v => [v.texto, v.placa && 'placa ' + v.placa].filter(Boolean).join(' · ');
 $('#fTec').onchange = () => {
@@ -565,6 +772,7 @@ $('#fTec').onchange = () => {
     document.querySelectorAll('#fUnidad input').forEach(r => r.checked = r.value === (borrador.unidad?.tipo || ''));
     pintarUnidad(); pintarSecciones();
   }
+  if (borrador.tipo === 'mat') pintarFilasMat();   // columna "En mochila" del técnico elegido
   $('#notaVeh').textContent = !v ? '' : (v.tipo === 'otro' ? `Vehículo en el ERP: ${textoVeh(v)} (no es van ni moto; elige la unidad a mano si corresponde).` : `Unidad asignada en el ERP: ${textoVeh(v)}. Se completó abajo; revísala.`);
 };
 $('#fResp').onchange = () => { const p = (E.almacen || []).find(x => x.nombre === $('#fResp').value.trim().toUpperCase()); if (p) { $('#fResp').value = p.nombre; $('#fRespDni').value = p.dni; } };
@@ -594,7 +802,8 @@ function msg(t) { $('#msgForm').textContent = t; $('#msgForm').style.color = t ?
 $('#btnLimpiar').onclick = () => { if (confirm('¿Limpiar el formulario?')) { borrador = nuevoBorrador(); pintarForm(); msg(''); } };
 
 // Lo que se guarda en el acta: solo los ítems marcados con cantidad.
-const entregados = items => items.filter(i => i.sel && i.cant > 0 && i.descripcion.trim()).map(({ codigo, descripcion, cant, serie, obs }) => ({ codigo, descripcion: descripcion.trim(), cant, serie: serie.trim(), obs: obs.trim() }));
+const entregados = items => items.filter(i => i.sel && i.cant > 0 && i.descripcion.trim()).map(({ codigo, descripcion, cant, prop, serie, obs }) => ({ codigo, descripcion: descripcion.trim(), cant, ...(prop === 'T' ? { prop: 'T' } : {}), serie: serie.trim(), obs: obs.trim() }));
+const hayDelTecnico = a => [...(a.unidad?.implementos || []), ...a.secciones.flatMap(s => s.items)].some(i => i.prop === 'T');
 
 $('#btnGuardar').onclick = async () => {
   const b = borrador;
@@ -605,8 +814,18 @@ $('#btnGuardar').onclick = async () => {
   Object.assign(b, { fecha: $('#fFecha').value, sede: $('#fSede').value.trim(), area: $('#fArea').value.trim(), resp: $('#fResp').value.trim(), respDni: $('#fRespDni').value.trim(), obs: $('#fObs').value.trim() });
   if (!b.fecha) return msg('Falta la fecha.');
   if (!b.resp) return msg('Falta el responsable de almacén.');
-  let unidad = null;
-  if (b.unidad) {
+  let unidad = null, secciones, extra = {};
+  if (b.tipo === 'mat') {
+    const m = b.mat, items = m.items.filter(i => i.codigo.trim() && i.cant > 0);
+    if (!items.length) return msg('Agrega al menos un material con cantidad asignada.');
+    if (items.some(i => !i.descripcion.trim())) return msg('Falta la descripción de algún material.');
+    if (m.items.some(i => i.dudosa) && !confirm('Hay materiales marcados para revisar (en amarillo). ¿Ya los comparaste con la captura y están bien?')) return;
+    secciones = [{ titulo: 'MATERIALES ASIGNADOS', items: items.map(i => ({ codigo: i.codigo.trim().toUpperCase(), descripcion: i.descripcion.trim().toUpperCase(), cant: +i.cant, um: (i.um || '').trim().toUpperCase(), precio: vacioNum(i.precio) ? 0 : +i.precio, stock: vacioNum(i.stock) ? null : +i.stock, saldo: saldoDe(i), serie: (i.series || '').trim(), obs: '' })) }];
+    extra = { tipo: 'mat', mat: { orden: m.orden.trim(), almacen: m.almacen.trim(), filial: m.filial.trim(), mov: m.mov.trim(), labor: m.labor.trim() }, foto: m.foto || '', fotoHash: m.foto ? await huella(m.foto) : '' };
+    // Los materiales confirmados quedan como catálogo para las próximas actas.
+    E.materiales ??= {};
+    for (const i of secciones[0].items) E.materiales[i.codigo] = { desc: i.descripcion, um: i.um, precio: i.precio };
+  } else if (b.unidad) {
     const u = b.unidad;
     if (!/^[A-Z0-9]{1,4}-?[A-Z0-9]{2,4}$/.test(u.placa)) return msg('Ingresa la placa de la unidad (ej. ABC-123 o 1234-AB).');
     const { delErp, ...resto } = u;
@@ -614,12 +833,15 @@ $('#btnGuardar').onclick = async () => {
     E.vehiculos ??= {};
     E.vehiculos[u.placa] = { tipo: u.tipo, marca: u.marca, modelo: u.modelo, anio: u.anio, color: u.color, soat: u.soat, revTec: u.revTec, km: u.km };
   }
-  const secciones = b.secciones.map(s => ({ titulo: s.titulo, items: entregados(s.items) })).filter(s => s.items.length);
-  if (!secciones.length && !unidad) return msg('Marca al menos un ítem o una unidad vehicular.');
+  if (b.tipo !== 'mat') {
+    secciones = b.secciones.map(s => ({ titulo: s.titulo, items: entregados(s.items) })).filter(s => s.items.length);
+    if (!secciones.length && !unidad) return msg('Marca al menos un ítem o una unidad vehicular.');
+  }
   E.tecnicos[b.tecnico] = { ...(E.tecnicos[b.tecnico] || {}), dni, cargo };
   // Un responsable de almacén nuevo queda en la lista de personal de almacén.
   if (b.resp && !(E.almacen || []).some(p => p.nombre === b.resp.toUpperCase())) { (E.almacen ??= []).push({ nombre: b.resp.toUpperCase(), dni: b.respDni, cargo: 'Almacén', correo: '', celular: '' }); E.almacenEditado = true; subirAlmacen(); }
-  const datos = { tecnico: b.tecnico, dni, cargo, fecha: b.fecha, sede: b.sede, area: b.area, resp: b.resp, respDni: b.respDni, unidad, secciones, obs: b.obs, borrador: structuredClone({ secciones: b.secciones, unidad: b.unidad }) };
+  const datos = { tecnico: b.tecnico, dni, cargo, fecha: b.fecha, sede: b.sede, area: b.area, resp: b.resp, respDni: b.respDni, unidad, secciones, obs: b.obs, ...extra,
+    borrador: structuredClone(b.tipo === 'mat' ? { mat: { ...b.mat, foto: '', items: b.mat.items.map(i => ({ ...i, dudosa: '' })) } } : { secciones: b.secciones, unidad: b.unidad }) };
   $('#btnGuardar').disabled = true;
   try {
     let a;
@@ -652,19 +874,29 @@ const tokenAleatorio = () => [...crypto.getRandomValues(new Uint8Array(12))].map
 // ---------- Documento ----------
 function contenidoFirmable(a) {
   const u = a.unidad;
+  if (a.tipo === 'mat') {   // las actas de herramientas conservan exactamente su huella anterior
+    const m = a.mat || {};
+    return JSON.stringify({ numero: a.numero, empresa: EMPRESA.ruc, formato: FORMATO_MAT.codigo + '/' + FORMATO_MAT.version, tipo: 'mat', tecnico: a.tecnico, dni: a.dni, cargo: a.cargo, fecha: a.fecha, sede: a.sede, resp: a.resp,
+      mat: [m.orden, m.almacen, m.filial, m.mov, m.labor], items: a.secciones.flatMap(s => s.items.map(i => [i.codigo, i.descripcion, i.um, i.cant, i.precio, i.serie])), foto: a.fotoHash || '', obs: a.obs });
+  }
   return JSON.stringify({ numero: a.numero, empresa: EMPRESA.ruc, formato: FORMATO.codigo + '/' + FORMATO.version, tecnico: a.tecnico, dni: a.dni, cargo: a.cargo, fecha: a.fecha, sede: a.sede, resp: a.resp,
-    unidad: u ? [u.tipo, u.placa, u.marca, u.modelo, u.anio, u.color, u.km, u.comb, u.soat, u.revTec, u.lic, u.tarjeta, u.obs, u.estado.map(p => [p.parte, p.est, p.obs]), u.implementos.map(i => [i.codigo, i.descripcion, i.cant, i.serie, i.obs])] : null,
-    secciones: a.secciones.map(s => [s.titulo, s.items.map(i => [i.codigo, i.descripcion, i.cant, i.serie, i.obs])]), obs: a.obs });
+    unidad: u ? [u.tipo, u.placa, u.marca, u.modelo, u.anio, u.color, u.km, u.comb, u.soat, u.revTec, u.lic, u.tarjeta, u.obs, u.estado.map(p => [p.parte, p.est, p.obs]), u.implementos.map(filaHuella)] : null,
+    secciones: a.secciones.map(s => [s.titulo, s.items.map(filaHuella)]), obs: a.obs });
+}
+// Un ítem del técnico agrega "T" a su fila; los de la empresa quedan igual que antes (las actas ya firmadas no cambian de huella).
+function filaHuella(i) { const f = [i.codigo, i.descripcion, i.cant, i.serie, i.obs]; if (i.prop === 'T') f.push('T'); return f;
 }
 async function huella(texto) {
   if (crypto.subtle) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(texto)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
   let h = 2166136261; for (const c of texto) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return 'fnv-' + h.toString(16);
 }
 const nombreUnidad = u => u ? `${UNIDAD[u.tipo].nombre}${u.tipo === 'moto' && (u.marca || u.modelo) ? ' ' + [u.marca, u.modelo].filter(Boolean).join(' ') : ''} · placa ${u.placa}` : '';
-const textoAceptacion = a => `Yo, ${a.tecnico}, con DNI ${a.dni}, declaro haber recibido en buen estado los equipos y herramientas detallados en el acta ${a.numero}${a.unidad ? `, así como la unidad vehicular ${nombreUnidad(a.unidad)} con sus documentos e implementos,` : ''} y acepto las condiciones de cuidado, devolución y responsabilidad indicadas en ella.`;
+const textoAceptacion = a => a.tipo === 'mat'
+  ? `Yo, ${a.tecnico}, con DNI ${a.dni}, declaro haber recibido los materiales y equipos detallados en el acta ${a.numero}${a.mat?.orden ? ` (orden N.º ${a.mat.orden})` : ''}, en la cantidad indicada, y me comprometo a usarlos solo en los trabajos asignados, sustentar su consumo y devolver lo no utilizado, conforme a las condiciones indicadas en ella.`
+  : `Yo, ${a.tecnico}, con DNI ${a.dni}, declaro haber recibido en buen estado los equipos y herramientas detallados en el acta ${a.numero}${a.unidad ? `, así como la unidad vehicular ${nombreUnidad(a.unidad)} con sus documentos e implementos,` : ''} y acepto las condiciones de cuidado, devolución y responsabilidad indicadas en ella.`;
 
 function tablaItems(titulo, items) {
-  return `<table><thead><tr><th colspan="5" class="tit">${esc(titulo)}</th></tr><tr><th style="width:15%">SERIE O CÓDIGO</th><th>DESCRIPCIÓN</th><th style="width:8%">CANT.</th><th style="width:30%">OBSERVACIONES</th></tr></thead><tbody>${items.map(i => `<tr><td>${esc(i.serie ? i.serie : i.codigo)}${i.serie ? `<div style="font-size:9.5px;color:#555">${esc(i.codigo)}</div>` : ''}</td><td>${esc(i.descripcion)}</td><td style="text-align:center">${i.cant}</td><td>${esc(i.obs)}</td></tr>`).join('')}</tbody></table>`;
+  return `<table><thead><tr><th colspan="5" class="tit">${esc(titulo)}</th></tr><tr><th style="width:15%">SERIE O CÓDIGO</th><th>DESCRIPCIÓN</th><th style="width:8%">CANT.</th><th style="width:11%">DE LA</th><th style="width:27%">OBSERVACIONES</th></tr></thead><tbody>${items.map(i => `<tr><td>${esc(i.serie ? i.serie : i.codigo)}${i.serie ? `<div style="font-size:9.5px;color:#555">${esc(i.codigo)}</div>` : ''}</td><td>${esc(i.descripcion)}</td><td style="text-align:center">${i.cant}</td><td style="text-align:center${i.prop === 'T' ? ';font-weight:bold' : ''}">${i.prop === 'T' ? 'TÉCNICO' : 'EMPRESA'}</td><td>${esc(i.obs)}</td></tr>`).join('')}</tbody></table>`;
 }
 function htmlDoc(a) {
   const u = a.unidad, f = a.firma, fa = a.firmaAlm;
@@ -681,6 +913,7 @@ function htmlDoc(a) {
   ${u.implementos.length ? tablaItems(UNIDAD[u.tipo].titulo, u.implementos) : ''}` : '';
   const sello = [f && `<div class="sello">TÉCNICO · ${f.tipo === 'firma' ? 'FIRMADO ELECTRÓNICAMENTE' : 'OBSERVADO'} · ${new Date(f.fecha).toLocaleString('es-PE')} · DNI ingresado: ${esc(f.dni)} · Medio: ${f.remoto ? 'enlace remoto' : 'equipo de la empresa'}<br>${f.tipo === 'firma' ? 'Aceptación: ' + esc(f.aceptacion) : 'Motivo: ' + esc(f.comentario)}<br>Huella SHA-256 del acta: ${f.hash}</div>`,
     fa && `<div class="sello" style="margin-top:6px">ALMACÉN · firmado por ${esc(fa.nombre)} · ${new Date(fa.fecha).toLocaleString('es-PE')} · huella ${fa.hash}</div>`].filter(Boolean).join('');
+  if (a.tipo === 'mat') return htmlDocMat(a, firmaTec, firmaAlm, sello, vig);
   return `<div class="doc">
   <table class="cab"><tbody>
     <tr><td rowspan="2" style="width:24%;text-align:center"><img src="logo.png" alt="MYM" style="max-width:150px;max-height:60px"></td><td colspan="3" style="text-align:center;font-weight:bold;font-size:13px">${FORMATO.titulo}${u ? ' Y UNIDAD VEHICULAR' : ''}</td></tr>
@@ -694,6 +927,7 @@ function htmlDoc(a) {
   </tbody></table>
   <p>Yo, <b>${esc(a.tecnico)}</b>, identificado con DNI <b>${esc(a.dni)}</b>, declaro haber recibido los Equipos y Herramientas en buen estado, los cuales me comprometo a cuidarlos y utilizarlos correctamente de acuerdo con las actividades asignadas en el trabajo, también a devolverlos cuando tenga que dejar el servicio por algún motivo o por el desgaste de uso.</p>
   <p>Me responsabilizo por la pérdida de equipos o herramientas bajo mi cargo. Así mismo, acepto con la presente la retención de pagos pendientes hasta tanto mi persona haya devuelto la totalidad de equipos descritos en buenas condiciones de funcionamiento y uso.</p>
+  ${hayDelTecnico(a) ? `<p>Los ítems marcados como de propiedad del <b>TÉCNICO</b> son de mi propiedad y se registran solo como constancia de que los uso en mis labores; no forman parte de lo entregado por la empresa ni están sujetos a devolución.</p>` : ''}
   ${u ? `<p>Asimismo, declaro haber recibido la unidad vehicular <b>${esc(nombreUnidad(u))}</b>, con los documentos e implementos detallados y en el estado indicado. Me comprometo a utilizarla únicamente para las actividades asignadas por la empresa, conducirla con licencia vigente y respetando las normas de tránsito, no prestarla a terceros, mantenerla limpia, reportar de inmediato cualquier falla, accidente, robo o infracción, y devolverla en el mismo estado, salvo el desgaste normal por uso. Las papeletas y los daños ocasionados por mi responsabilidad serán asumidos por mi persona, conforme a mi contrato de trabajo y a la normativa vigente.${u.tipo === 'moto' ? ' La cajuela de la motocicleta se usará para llevar los materiales de instalación asignados, debidamente cerrada con llave.' : ''}</p>` : ''}
   ${bloqueUnidad}
   ${a.secciones.map(s => tablaItems(s.titulo, s.items)).join('')}
@@ -703,6 +937,38 @@ function htmlDoc(a) {
     <div><!--FA-->${firmaAlm}<!--/FA--><div class="linea"><b>JEFE DE ALMACÉN</b><br>NOMBRE Y APELLIDO: ${esc(a.resp)}<br>DNI: ${esc(a.respDni)}</div></div>
   </div>
   <!--SELLO-->${sello}
+</div>`;
+}
+
+function htmlDocMat(a, firmaTec, firmaAlm, sello, vig) {
+  const m = a.mat || {}, items = a.secciones.flatMap(s => s.items), conSerie = items.some(i => i.serie);
+  const total = items.reduce((s, i) => s + i.cant * (i.precio || 0), 0);
+  return `<div class="doc">
+  <table class="cab"><tbody>
+    <tr><td rowspan="2" style="width:24%;text-align:center"><img src="logo.png" alt="MYM" style="max-width:150px;max-height:60px"></td><td colspan="3" style="text-align:center;font-weight:bold;font-size:13px">${FORMATO_MAT.titulo}</td></tr>
+    <tr><td>PROCESO: ${FORMATO_MAT.proceso}</td><td>Vigencia desde: ${vig}</td><td>Código: ${FORMATO_MAT.codigo} · Versión: ${FORMATO_MAT.version}</td></tr>
+  </tbody></table>
+  <div style="text-align:right;font-size:11.5px;margin:-4px 0 4px">N.º ${esc(a.numero)}</div>
+  <table><tbody>
+    <tr><td style="width:21%"><b>N.º DE ORDEN</b></td><td>${esc(m.orden)}</td><td style="width:19%"><b>FILIAL</b></td><td>${esc(m.filial)}</td></tr>
+    <tr><td><b>ALMACÉN</b></td><td>${esc(m.almacen)}</td><td><b>FECHA</b></td><td>${fechaCorta(a.fecha)}</td></tr>
+    <tr><td><b>TÉCNICO</b></td><td>${esc(a.tecnico)}</td><td><b>DNI</b></td><td>${esc(a.dni)}</td></tr>
+    <tr><td><b>TIPO DE MOVIMIENTO</b></td><td>${esc(m.mov)}</td><td><b>CÓDIGO DE LABOR</b></td><td>${esc(m.labor)}</td></tr>
+    <tr><td><b>RESPONSABLE DE ALMACÉN</b></td><td>${esc(a.resp)}</td><td><b>SEDE</b></td><td>${esc(a.sede)}</td></tr>
+  </tbody></table>
+  <p>Yo, <b>${esc(a.tecnico)}</b>, identificado con DNI <b>${esc(a.dni)}</b>, declaro haber recibido del almacén de ${esc(EMPRESA.razon)} los materiales y equipos detallados a continuación, en la cantidad indicada y en buen estado, para utilizarlos únicamente en las instalaciones y trabajos que me asigne la empresa.</p>
+  <p>Me comprometo a sustentar su consumo con las órdenes atendidas y el parte diario, a devolver al almacén los materiales sobrantes y los equipos no instalados cuando se me solicite o al dejar el servicio, y a reportar de inmediato cualquier pérdida, robo o daño. Acepto que los materiales y equipos faltantes que no sustente me sean descontados según el precio unitario indicado, conforme a mi contrato de trabajo y a la normativa vigente.</p>
+  <table><thead><tr><th colspan="${conSerie ? 8 : 7}" class="tit">MATERIALES Y EQUIPOS ASIGNADOS</th></tr>
+    <tr><th style="width:5%">N.º</th><th style="width:11%">CÓDIGO</th><th>DESCRIPCIÓN</th><th style="width:9%">UM</th><th style="width:10%">CANTIDAD</th><th style="width:10%">P. UNIT.</th><th style="width:11%">IMPORTE</th>${conSerie ? '<th style="width:18%">SERIES</th>' : ''}</tr></thead>
+    <tbody>${items.map((i, k) => `<tr><td style="text-align:center">${k + 1}</td><td>${esc(i.codigo)}</td><td>${esc(i.descripcion)}</td><td style="text-align:center">${esc(i.um || '')}</td><td style="text-align:right">${nCant(i.cant)}</td><td style="text-align:right">${n2(i.precio)}</td><td style="text-align:right">${n2(i.cant * (i.precio || 0))}</td>${conSerie ? `<td style="font-size:10px">${esc(i.serie)}</td>` : ''}</tr>`).join('')}
+    <tr><td colspan="6" style="text-align:right"><b>TOTAL (${items.length} ítem${items.length === 1 ? '' : 's'})</b></td><td style="text-align:right"><b>${n2(total)}</b></td>${conSerie ? '<td></td>' : ''}</tr></tbody></table>
+  ${a.obs ? `<p><b>Observaciones:</b> ${esc(a.obs)}</p>` : ''}
+  <div class="firmas">
+    <div><!--FT-->${firmaTec}<!--/FT--><div class="linea"><b>TÉCNICO</b><br>NOMBRE Y APELLIDO: ${esc(a.tecnico)}<br>DNI: ${esc(a.dni)}</div></div>
+    <div><!--FA-->${firmaAlm}<!--/FA--><div class="linea"><b>JEFE DE ALMACÉN</b><br>NOMBRE Y APELLIDO: ${esc(a.resp)}<br>DNI: ${esc(a.respDni)}</div></div>
+  </div>
+  <!--SELLO-->${sello}
+  ${a.foto ? `<div style="margin-top:18px"><table><thead><tr><th class="tit">SUSTENTO: CAPTURA DEL SISTEMA (ASIGNACIÓN DE MATERIALES${m.orden ? ' · ORDEN ' + esc(m.orden) : ''})</th></tr></thead></table><img src="${a.foto}" alt="Captura de la asignación" style="width:100%;border:1px solid #000;display:block"></div>` : a.fotoHash ? '<p style="font-size:10.5px;color:#555">La captura del sistema que sustenta esta asignación queda archivada en almacén.</p>' : ''}
 </div>`;
 }
 
@@ -823,7 +1089,13 @@ $('#btnPdf').onclick = () => descargarPdf(docActual, $('#btnPdf'));
 $('#btnPdfRemoto').onclick = () => descargarPdf(docActual, $('#btnPdfRemoto'));
 function aBorrador(a, conId) {
   const base = a.borrador ? structuredClone(a.borrador) : { secciones: seccionesBase(), unidad: a.unidad ? { ...nuevaUnidad(a.unidad.tipo), ...structuredClone(a.unidad), implementos: nuevaUnidad(a.unidad.tipo).implementos } : null };
-  return { id: conId ? a.id : null, tecnico: conId ? a.tecnico : '', dni: conId ? a.dni : undefined, cargo: conId ? a.cargo : undefined, fecha: conId ? a.fecha : hoyISO(), sede: a.sede, area: a.area, resp: a.resp, respDni: a.respDni, unidad: base.unidad, secciones: base.secciones, obs: conId ? a.obs : '' };
+  let mat = nuevoMat();
+  if (a.tipo === 'mat') {
+    const items = base.mat?.items || a.secciones.flatMap(s => s.items).map(i => filaMat({ codigo: i.codigo, descripcion: i.descripcion, um: i.um || '', stock: i.stock ?? '', precio: i.precio ?? '', cant: i.cant, series: i.serie || '' }));
+    // Al usarla como base se conservan los materiales, pero la orden y la captura son de la nueva asignación.
+    mat = { ...mat, ...(a.mat || {}), items: structuredClone(items), foto: conId ? a.foto || '' : '', orden: conId ? a.mat?.orden || '' : '' };
+  }
+  return { id: conId ? a.id : null, tecnico: conId ? a.tecnico : '', dni: conId ? a.dni : undefined, cargo: conId ? a.cargo : undefined, fecha: conId ? a.fecha : hoyISO(), sede: a.sede, area: a.area, resp: a.resp, respDni: a.respDni, unidad: base.unidad || null, secciones: base.secciones || seccionesBase(), obs: conId ? a.obs : '', tipo: a.tipo === 'mat' ? 'mat' : 'herr', mat };
 }
 $('#btnEditar').onclick = () => {
   if (docActual.firma && !confirm('El acta tiene una observación. Al editarla vuelve a quedar pendiente de firma. ¿Continuar?')) return;
@@ -948,6 +1220,8 @@ let enlaceListo = '';
 async function enlaceFirma(a) {
   const { id, numero, tecnico, dni, cargo, fecha, sede, area, resp, respDni, unidad, secciones, obs } = a;
   const datos = { id, numero, tecnico, dni, cargo, fecha, sede, area, resp, respDni, unidad, secciones, obs };
+  // Acta de materiales: la captura no viaja en el enlace (sería muy larga), solo su huella.
+  if (a.tipo === 'mat') Object.assign(datos, { tipo: 'mat', mat: a.mat, fotoHash: a.fotoHash || '' });
   const ofi = telWa(A().ofi); if (ofi) datos.ofi = ofi;
   if (A().vig) datos.vig = A().vig;
   // Si el acta está en el servidor, la firma del técnico se envía sola (con el token propio del acta).
@@ -960,6 +1234,7 @@ async function prepararEnlace(a) { enlaceListo = ''; enlaceListo = await enlaceF
 const nombreCorto = t => { const p = t.includes(',') ? t.split(',')[1] : t; return (p.trim().split(/\s+/)[0] || '').toLowerCase().replace(/^./, c => c.toUpperCase()); };
 function mensajeFirma(a) {
   const n = a.secciones.reduce((s, x) => s + x.items.length, 0);
+  if (a.tipo === 'mat') return `Hola ${nombreCorto(a.tecnico)}, ${EMPRESA.razon} te envía el acta ${a.numero} de asignación de ${n} material(es)${a.mat?.orden ? ` (orden N.º ${a.mat.orden})` : ''}.\n\nRevísala y fírmala desde tu celular en este enlace:\n${enlaceListo}\n\nAl firmar, envía la constancia a la oficina.`;
   return `Hola ${nombreCorto(a.tecnico)}, ${EMPRESA.razon} te envía el acta ${a.numero} de entrega de ${n} herramienta(s) e implementos${a.unidad ? ` y de la unidad ${nombreUnidad(a.unidad)}` : ''}.\n\nRevísala y fírmala desde tu celular en este enlace:\n${enlaceListo}\n\nAl firmar, envía la constancia a la oficina.`;
 }
 function pintarEnvio(a) {
@@ -1046,7 +1321,7 @@ $('#rTec').onchange = $('#rEstado').onchange = () => pintarRegistro();
 function pintarRegistro() {
   const t = $('#rTec').value, s = $('#rEstado').value;
   const lista = E.actas.filter(a => (!t || a.tecnico === t) && (!s || a.estado === s)).sort((a, b) => b.fecha.localeCompare(a.fecha) || b.numero.localeCompare(a.numero));
-  $('#tRegistro tbody').innerHTML = lista.map(a => `<tr><td><b>${esc(a.numero)}</b></td><td>${fechaCorta(a.fecha)}</td><td class="ancho">${esc(a.tecnico)}</td><td class="ancho">${a.unidad ? esc(UNIDAD[a.unidad.tipo].nombre + ' · ' + a.unidad.placa) : '—'}</td><td class="n" data-l="Ítems">${a.secciones.reduce((n, x) => n + x.items.length, 0) + (a.unidad?.implementos.length || 0)}</td><td><span class="chip ${a.estado}">${ESTADOS[a.estado]}</span>${a.firmaAlm ? '' : a.estado !== 'anulada' ? ' <span class="nota">falta almacén</span>' : ''}</td><td>${(c => c ? `<span class="chip ${c.cls}" title="${esc(c.det)}">${c.txt}</span>` : '')(textoCorreo(a))}${a.pendiente ? ' <span class="nota">sin subir</span>' : ''}</td><td class="ancho" style="white-space:nowrap"><button class="mini" data-abrir="${a.id}">${a.estado === 'pendiente' ? 'Ver / firmar' : 'Ver'}</button>${a.estado === 'firmada' ? ` <button class="mini" data-pdf="${a.id}">⬇ PDF</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="8" class="nota">Sin actas todavía.</td></tr>';
+  $('#tRegistro tbody').innerHTML = lista.map(a => `<tr><td><b>${esc(a.numero)}</b></td><td>${fechaCorta(a.fecha)}</td><td class="ancho">${esc(a.tecnico)}</td><td class="ancho">${a.tipo === 'mat' ? '📦 Materiales' + (a.mat?.orden ? ' · orden ' + esc(a.mat.orden) : '') : a.unidad ? esc(UNIDAD[a.unidad.tipo].nombre + ' · ' + a.unidad.placa) : '—'}</td><td class="n" data-l="Ítems">${a.secciones.reduce((n, x) => n + x.items.length, 0) + (a.unidad?.implementos.length || 0)}</td><td><span class="chip ${a.estado}">${ESTADOS[a.estado]}</span>${a.firmaAlm ? '' : a.estado !== 'anulada' ? ' <span class="nota">falta almacén</span>' : ''}</td><td>${(c => c ? `<span class="chip ${c.cls}" title="${esc(c.det)}">${c.txt}</span>` : '')(textoCorreo(a))}${a.pendiente ? ' <span class="nota">sin subir</span>' : ''}</td><td class="ancho" style="white-space:nowrap"><button class="mini" data-abrir="${a.id}">${a.estado === 'pendiente' ? 'Ver / firmar' : 'Ver'}</button>${a.estado === 'firmada' ? ` <button class="mini" data-pdf="${a.id}">⬇ PDF</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="8" class="nota">Sin actas todavía.</td></tr>';
 }
 $('#tRegistro').onclick = e => {
   if (e.target.dataset.abrir) abrirDoc(e.target.dataset.abrir);
@@ -1197,8 +1472,8 @@ function descargar(nombre, texto, tipo = 'application/json') {
 }
 $('#btnRespaldo').onclick = () => descargar(`respaldo_actas_${hoyISO()}.json`, JSON.stringify(E));
 $('#btnCsv').onclick = () => {
-  const filas = E.actas.flatMap(a => [...(a.unidad ? a.unidad.implementos.map(i => [UNIDAD[a.unidad.tipo].titulo, i]) : []), ...a.secciones.flatMap(s => s.items.map(i => [s.titulo, i]))].map(([s, i]) => [a.numero, a.fecha, a.tecnico, a.dni, ESTADOS[a.estado], a.unidad ? a.unidad.placa : '', s, i.codigo, i.descripcion, i.cant, i.serie, i.obs, a.firma?.fecha || '']));
-  descargar('actas_detalle.csv', '﻿' + [['Acta', 'Fecha', 'Tecnico', 'DNI', 'Estado', 'Placa', 'Seccion', 'Codigo', 'Descripcion', 'Cantidad', 'Serie', 'Observaciones', 'Fecha firma'], ...filas].map(f => f.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')).join('\r\n'), 'text/csv');
+  const filas = E.actas.flatMap(a => [...(a.unidad ? a.unidad.implementos.map(i => [UNIDAD[a.unidad.tipo].titulo, i]) : []), ...a.secciones.flatMap(s => s.items.map(i => [s.titulo, i]))].map(([s, i]) => [a.numero, a.fecha, a.tecnico, a.dni, ESTADOS[a.estado], a.unidad ? a.unidad.placa : '', s, i.codigo, i.descripcion, i.cant, a.tipo === 'mat' ? '' : (i.prop === 'T' ? 'Tecnico' : 'Empresa'), i.serie, i.obs, a.firma?.fecha || '']));
+  descargar('actas_detalle.csv', '﻿' + [['Acta', 'Fecha', 'Tecnico', 'DNI', 'Estado', 'Placa', 'Seccion', 'Codigo', 'Descripcion', 'Cantidad', 'Propiedad', 'Serie', 'Observaciones', 'Fecha firma'], ...filas].map(f => f.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')).join('\r\n'), 'text/csv');
 };
 $('#fRespaldo').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
@@ -1243,6 +1518,8 @@ async function desbloquear(clave, recordar) {
   if ($('#candado').open) $('#candado').close();
   $('#lnkDesbloquear').classList.add('oculto');
   const t = $('#fTec').value; llenarSelects(); $('#fTec').value = t;
+  // Técnico leído de la captura que no estaba en la lista hasta desbloquear.
+  if (!t && borrador.tecLeido && !borrador.id) { const m = buscarTecnico(borrador.tecLeido); if (m) { $('#fTec').value = m; $('#fTec').onchange(); } }
   const alm = E.almacen?.[0];
   if (alm && !A().nombre && !$('#fResp').value) { borrador.resp = $('#fResp').value = alm.nombre; borrador.respDni = $('#fRespDni').value = alm.dni; }
   if (vistaActual === 'config') pintarConfig();
@@ -1286,6 +1563,30 @@ const esIos = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platfo
 if (esIos && !esApp && !location.hash.startsWith('#f') && !localStorage.getItem('mym.actas.avisoIos')) { $('#btnInstalar').classList.remove('oculto'); }
 $('#cerrarIos').onclick = () => { $('#avisoIos').classList.add('oculto'); localStorage.setItem('mym.actas.avisoIos', '1'); $('#btnInstalar').classList.add('oculto'); };
 
+// ---------- Asignación preparada en la página de consumo ----------
+// La página de consumo (mismo sitio) lee la captura y deja la asignación en 'mym.actas.desdeConsumo';
+// aquí se abre como acta de materiales nueva para completar DNI y responsable, guardar y firmar.
+const CLAVE_CONSUMO = 'mym.actas.desdeConsumo';
+function traerDeConsumo() {
+  let x = null; try { x = JSON.parse(localStorage.getItem(CLAVE_CONSUMO)); } catch (e) {}
+  if (!x || !x.mat) return null;
+  localStorage.removeItem(CLAVE_CONSUMO);
+  borrador = nuevoBorrador();
+  borrador.tipo = 'mat';
+  borrador.mat = { ...nuevoMat(), ...x.mat, items: (x.mat.items || []).map(i => filaMat(i)) };
+  if (x.fecha) borrador.fecha = x.fecha;
+  borrador.tecLeido = x.tecnico || '';
+  borrador.tecnico = buscarTecnico(borrador.tecLeido);
+  if (location.hash === '#consumo') history.replaceState(null, '', location.pathname);
+  return x;
+}
+function avisoConsumo(x) {
+  if (borrador.tecnico) $('#fTec').onchange();
+  const n = borrador.mat.items.length;
+  $('#msgForm').style.color = 'var(--ok)';
+  $('#msgForm').textContent = `Asignación traída de la página de consumo${x.mat.orden ? ' (orden ' + x.mat.orden + ')' : ''}: ${n} material(es). ${borrador.tecnico ? 'Completa' : `Elige el técnico${x.tecnico ? ' (en la captura: ' + x.tecnico + ')' : ''}, completa`} el DNI y el responsable y guarda.`;
+}
+
 // ---------- Inicio ----------
 async function inicio() {
   const h = location.hash;
@@ -1305,7 +1606,9 @@ async function inicio() {
       return;
     } catch (e) { alert('El enlace de firma está incompleto o dañado.'); }
   }
+  const deConsumo = traerDeConsumo();
   llenarSelects(); pintarForm();
+  if (deConsumo) avisoConsumo(deConsumo);
   revisarCifrado();
   // Con servidor: trae las actas de todas las computadoras y las firmas que llegaron por enlace.
   sincronizar();

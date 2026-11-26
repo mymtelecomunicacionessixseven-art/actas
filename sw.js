@@ -1,8 +1,8 @@
 // Service worker de la app de actas: permite instalarla y abrirla sin internet.
 // Siempre intenta la red primero (para recibir las versiones nuevas) y usa la copia guardada si no hay señal.
 // Solo guarda archivos de esta misma página; no toca el servidor de actas ni otros sitios.
-const CACHE = 'actas-mym-v1';
-const BASE = ['./', 'index.html', 'logo.png', 'manifest.webmanifest', 'icono-192.png', 'icono-512.png', 'icono-apple-180.png'];
+const CACHE = 'actas-mym-v2';
+const BASE = ['./', 'index.html', 'lector-captura.js', 'logo.png', 'manifest.webmanifest', 'icono-192.png', 'icono-512.png', 'icono-apple-180.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE)).then(() => self.skipWaiting()));
