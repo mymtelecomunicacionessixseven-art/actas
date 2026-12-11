@@ -1503,14 +1503,24 @@ async function descifrar(clave) {
 }
 async function desbloquear(clave, recordar) {
   const x = await descifrar(clave);
-  // Del archivo solo se toman nombre, DNI, cargo y situación; lo editado aquí (celular, correo) se conserva.
+  // Cuando llega una actualización del ERP (archivo cifrado nuevo), su celular y correo reemplazan a los anteriores;
+  // si es el mismo archivo, se conserva lo corregido a mano en esta página.
+  const actualizacion = E.privadoIv !== cifrado.iv;
   for (const [t, f] of Object.entries(x.tecnicos || {})) {
-    const p = E.tecnicos[t] || {};
+    const p = E.tecnicos[t] || {}, dato = k => actualizacion ? (f[k] || p[k] || '') : (p[k] || f[k] || '');
     E.tecnicos[t] = { ...p, dni: f.dni || p.dni || '', cargo: f.cargo || 'Técnico instalador', situacion: f.situacion || '', zona: f.zona ?? p.zona, vehiculo: f.vehiculo ?? p.vehiculo,
-      celular: p.celular || f.celular || '', correo: p.correo || f.correo || '' };
+      celular: dato('celular'), correo: dato('correo') };
   }
-  // El personal de almacén del ERP solo se usa como lista inicial: después se edita en la página.
-  if (x.almacen && !E.almacenEditado && !(E.almacen || []).length) E.almacen = x.almacen.map(p => ({ correo: '', celular: '', ...p }));
+  // Personal de almacén del ERP: se agrega a quien falte y se quita a quien está de baja; lo editado aquí se conserva.
+  if (x.almacen) {
+    const lista = E.almacen || [], bajas = new Set(x.almacen.filter(p => p.situacion === 'Baja').map(p => p.dni));
+    let cambio = false;
+    for (const p of x.almacen) if (p.situacion !== 'Baja' && !lista.some(q => q.dni === p.dni)) { lista.push({ nombre: p.nombre, dni: p.dni, cargo: p.cargo || 'Almacén', correo: p.correo || '', celular: p.celular || '' }); cambio = true; }
+    E.almacen = lista.filter(q => { const fuera = bajas.has(q.dni); cambio ||= fuera; return !fuera; });
+    if (A().dni && bajas.has(A().dni)) { A().nombre = E.almacen[0]?.nombre || ''; A().dni = E.almacen[0]?.dni || ''; }
+    if (cambio && !borrador.id && (!$('#fResp').value || bajas.has($('#fRespDni').value))) { borrador.resp = $('#fResp').value = A().nombre || E.almacen[0]?.nombre || ''; borrador.respDni = $('#fRespDni').value = A().dni || E.almacen[0]?.dni || ''; }
+    if (cambio) subirAlmacen();
+  }
   if (x.fecha) E.tecnicosFecha = x.fecha;
   E.privadoIv = cifrado.iv;
   guardar();
