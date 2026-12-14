@@ -449,12 +449,13 @@ const FUENTES_TECNICOS = ['tecnicos.enc', '../descuentos/privado.enc','https://m
 const CLAVE = 'mym.actas.v1';
 const CLAVE_RECORDADA = 'mym.descuentos.clave';   // misma clave que el reporte de descuentos
 
-// Ítems del formato GA-34 (ASIGNACIÓN DE EQUIPOS Y HERRAMIENTAS.docx). [código, descripción, cantidad sugerida]
+// Ítems del formato GA-34 (ASIGNACIÓN DE EQUIPOS Y HERRAMIENTAS.docx). [código, descripción, cantidad sugerida, marcado al empezar (por defecto sí)]
+// 0068 y 0069 se agregaron después del Word; empiezan sin marcar porque no todos los técnicos los reciben.
 const SECCIONES = [
   { id: 'kit', titulo: 'KIT DE FIBRA COMPLETO', items: [['0010', 'PELADOR DE CABLE DE F.O.', 1], ['0011', 'TIJERAS KEVLAR', 1], ['0012', 'PELADOR DE CABLE DROP', 1], ['0013', 'HERRAMIENTA DE CORTE DE PRECISION', 1], ['0014', 'POWER METER', 1], ['0015', 'VERIFICADOR DE F.O. (LAPIZ OPTICO)', 1], ['0016', 'ENVASE DE ALCOHOL ISOPROPILICO', 1], ['0017', 'ONE CLEANER', 1], ['0018', 'MALETIN PORTA KIT', 1]] },
   { id: 'herr', titulo: 'HERRAMIENTAS', items: [['0019', 'ALICATE UNIVERSAL', 1], ['0020', 'ALICATE DE CORTE', 1], ['0021', 'ALICATE DE PUNTA', 1], ['0022', 'DETECTOR DE VOLTAJE', 1], ['0023', 'TESTEADOR DE CABLE RED', 1], ['0024', 'CRIMPADORA CABLE DE RED RJ45', 1], ['0025', 'PREPARADORA DE CABLE COAXIAL', 1], ['0026', 'CADENA', 1], ['0027', 'CANDADO', 1], ['0028', 'DESTORNILLADOR PUNTA PLANA', 1], ['0029', 'DESTORNILLADOR PUNTA ESTRELLA', 1], ['0030', 'MARTILLO', 1], ['0031', 'CARTUCHERA – PORTAHERRAMIENTAS', 1], ['0032', 'CAJA DE HERRAMIENTAS', 1], ['0033', 'TALADRO PERCUTOR', 1], ['0034', 'SET BROCAS', 1], ['0035', 'BROCA PASAMURO', 1], ['0036', 'EXTENSION 10MT', 1], ['0037', 'WINCHA PASACABLE ACERADA O NYLON 20mts', 1], ['0038', 'BANDERIN', 1], ['0039', 'PORTABOBINA', 1], ['0040', 'CONOS DE SEGURIDAD', 1], ['0041', 'BARRAS RETRACTIL', 1], ['0042', 'ESCALERA TELESCOPICA DE 28 PASOS (FV)', 1], ['0043', 'ESCALERA TIJERA DE 7 PASOS', 1]] },
   { id: 'epp', titulo: 'UNIFORME Y EPP', items: [['0044', 'CHALECO', 4], ['0045', 'POLO', 4], ['0046', 'PANTALON', 4], ['0047', 'BOTAS', 2], ['0048', 'CASCO', 2], ['0049', 'BARBIQUEJO', 2], ['0050', 'CORTAVIENTO', 2], ['0051', 'GUANTES BADANA', 2], ['0052', 'GUANTES POLIURETANO', 2], ['0053', 'GUANTES DIELECTRICO', 1], ['0054', 'LENTES DE SEGURIDAD', 2], ['0055', 'LANYARD', 2], ['0056', 'PORTA FOTOCHECK TRANSPARENTE', 2], ['0057', 'ARNÉS', 1], ['0058', 'LINEA DE VIDA', 1], ['0059', 'LINEA DE ANCLAJE', 1], ['0060', 'LINEA DE POSICIONAMIENTO', 1]] },
-  { id: 'adic', titulo: 'IMPLEMENTOS ADICIONALES', items: [['0061', 'TABLERO', 1], ['0062', 'LAPICERO', 1], ['0063', 'CINTA AISLANTE', 1], ['0064', 'CINTA DOBLE CONTACTO', 1], ['0065', 'MARCADOR', 1], ['0066', 'PILAS', 1], ['0067', 'ADAPTADOR PARA LAPTOP', 1]] },
+  { id: 'adic', titulo: 'IMPLEMENTOS ADICIONALES', items: [['0061', 'TABLERO', 1], ['0062', 'LAPICERO', 1], ['0063', 'CINTA AISLANTE', 1], ['0064', 'CINTA DOBLE CONTACTO', 1], ['0065', 'MARCADOR', 1], ['0066', 'PILAS', 1], ['0067', 'ADAPTADOR PARA LAPTOP', 1], ['0068', 'LAPTOP', 1, false], ['0069', 'CELULAR', 1, false]] },
 ];
 // Implementos según el tipo de unidad. La van usa la tabla del formato; la moto, una lista propia (editable en el acta).
 const IMPLEMENTOS = {
@@ -496,7 +497,7 @@ function vista(v) {
 $('#menu').onclick = e => { const b = e.target.closest('button'); if (b?.dataset.v) vista(b.dataset.v); };
 
 // ---------- Formulario ----------
-const filaItem = ([codigo, descripcion, cant]) => ({ codigo, descripcion, cant, sel: true, prop: 'E', serie: '', obs: '' });
+const filaItem = ([codigo, descripcion, cant, sel = true]) => ({ codigo, descripcion, cant, sel, prop: 'E', serie: '', obs: '' });
 // Propiedad del bien: E = de la empresa (se entrega y se devuelve), T = del técnico (solo se deja constancia).
 const PROP = { E: 'Empresa', T: 'Técnico' };
 function seccionesBase() { return SECCIONES.map(s => ({ id: s.id, titulo: s.titulo, items: s.items.map(filaItem) })); }
@@ -576,7 +577,7 @@ function todasLasSecciones() {
 function pintarSecciones() {
   $('#secciones').innerHTML = todasLasSecciones().map((s, si) => {
     const marcados = s.items.filter(i => i.sel).length;
-    const filas = s.items.map((it, ii) => (soloMarcados && !it.sel) ? '' : `<tr class="${it.sel ? '' : 'no'}"><td style="width:28px"><input type="checkbox" data-s="${si}" data-i="${ii}" data-k="sel"${it.sel ? ' checked' : ''} style="width:auto"></td><td style="width:62px">${esc(it.codigo)}</td><td>${it.nuevo ? `<input data-s="${si}" data-i="${ii}" data-k="descripcion" value="${esc(it.descripcion)}" placeholder="Descripción">` : esc(it.descripcion)}</td><td style="width:74px"><input type="number" min="0" data-s="${si}" data-i="${ii}" data-k="cant" value="${it.cant}" style="text-align:right"></td><td style="width:112px"><select data-s="${si}" data-i="${ii}" data-k="prop" class="prop ${it.prop === 'T' ? 'tec' : ''}" title="¿De quién es?">${Object.entries(PROP).map(([v, t]) => `<option value="${v}"${(it.prop || 'E') === v ? ' selected' : ''}>${t}</option>`).join('')}</select></td><td style="width:150px"><input data-s="${si}" data-i="${ii}" data-k="serie" value="${esc(it.serie)}" placeholder="Serie"></td><td><input data-s="${si}" data-i="${ii}" data-k="obs" value="${esc(it.obs)}" placeholder="Observación"></td></tr>`).join('');
+    const filas = s.items.map((it, ii) => (soloMarcados && !it.sel) ? '' : `<tr class="${it.sel ? '' : 'no'}"><td style="width:28px"><input type="checkbox" data-s="${si}" data-i="${ii}" data-k="sel"${it.sel ? ' checked' : ''} style="width:auto"></td><td style="width:62px">${esc(it.codigo)}</td><td>${it.nuevo ? `<input data-s="${si}" data-i="${ii}" data-k="descripcion" value="${esc(it.descripcion)}" placeholder="Descripción">` : esc(it.descripcion)}</td><td style="width:74px"><input type="number" min="0" data-s="${si}" data-i="${ii}" data-k="cant" value="${it.cant}" style="text-align:right"></td><td style="width:112px"><select data-s="${si}" data-i="${ii}" data-k="prop" class="prop ${it.prop === 'T' ? 'tec' : ''}" title="¿De quién es?">${Object.entries(PROP).map(([v, t]) => `<option value="${v}"${(it.prop || 'E') === v ? ' selected' : ''}>${t}</option>`).join('')}</select></td><td style="width:150px"><input data-s="${si}" data-i="${ii}" data-k="serie" value="${esc(it.serie)}" placeholder="${it.codigo === '0069' ? 'IMEI' : 'Serie'}"></td><td><input data-s="${si}" data-i="${ii}" data-k="obs" value="${esc(it.obs)}" placeholder="Observación"></td></tr>`).join('');
     return `<details class="sec-items" open><summary>${esc(s.titulo)}<span class="nota">${marcados} de ${s.items.length} marcados</span></summary>
       <div style="overflow:auto"><table><thead><tr><th><input type="checkbox" data-todo="${si}" style="width:auto"${marcados === s.items.length ? ' checked' : ''} title="Marcar todo"></th><th>Código</th><th>Descripción</th><th class="n">Cant.</th><th>De la</th><th>Serie o código</th><th>Observaciones</th></tr></thead><tbody>${filas}</tbody></table></div>
       <div class="acciones" style="padding:8px"><button class="mini" data-otro="${si}">+ Otro ítem en esta sección</button><button class="mini" data-todos="${si}">${marcados === s.items.length ? 'Desmarcar sección' : 'Marcar toda la sección'}</button></div></details>`;
@@ -1087,6 +1088,14 @@ async function descargarPdf(a, boton) {
 }
 $('#btnPdf').onclick = () => descargarPdf(docActual, $('#btnPdf'));
 $('#btnPdfRemoto').onclick = () => descargarPdf(docActual, $('#btnPdfRemoto'));
+// Un acta anterior guarda la lista de su momento: se le suman, sin marcar, los ítems agregados después al formato.
+function completarItems(secciones) {
+  for (const b of seccionesBase()) {
+    const s = secciones.find(x => x.id === b.id);
+    if (s) for (const i of b.items) if (!s.items.some(x => x.codigo === i.codigo)) s.items.push({ ...i, sel: false });
+  }
+  return secciones;
+}
 function aBorrador(a, conId) {
   const base = a.borrador ? structuredClone(a.borrador) : { secciones: seccionesBase(), unidad: a.unidad ? { ...nuevaUnidad(a.unidad.tipo), ...structuredClone(a.unidad), implementos: nuevaUnidad(a.unidad.tipo).implementos } : null };
   let mat = nuevoMat();
@@ -1095,7 +1104,7 @@ function aBorrador(a, conId) {
     // Al usarla como base se conservan los materiales, pero la orden y la captura son de la nueva asignación.
     mat = { ...mat, ...(a.mat || {}), items: structuredClone(items), foto: conId ? a.foto || '' : '', orden: conId ? a.mat?.orden || '' : '' };
   }
-  return { id: conId ? a.id : null, tecnico: conId ? a.tecnico : '', dni: conId ? a.dni : undefined, cargo: conId ? a.cargo : undefined, fecha: conId ? a.fecha : hoyISO(), sede: a.sede, area: a.area, resp: a.resp, respDni: a.respDni, unidad: base.unidad || null, secciones: base.secciones || seccionesBase(), obs: conId ? a.obs : '', tipo: a.tipo === 'mat' ? 'mat' : 'herr', mat };
+  return { id: conId ? a.id : null, tecnico: conId ? a.tecnico : '', dni: conId ? a.dni : undefined, cargo: conId ? a.cargo : undefined, fecha: conId ? a.fecha : hoyISO(), sede: a.sede, area: a.area, resp: a.resp, respDni: a.respDni, unidad: base.unidad || null, secciones: base.secciones ? completarItems(base.secciones) : seccionesBase(), obs: conId ? a.obs : '', tipo: a.tipo === 'mat' ? 'mat' : 'herr', mat };
 }
 $('#btnEditar').onclick = () => {
   if (docActual.firma && !confirm('El acta tiene una observación. Al editarla vuelve a quedar pendiente de firma. ¿Continuar?')) return;
